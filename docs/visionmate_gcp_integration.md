@@ -14,6 +14,7 @@ Call `get_shared_onnx_embedder()` once during FastAPI lifespan startup so the qu
 
 ```python
 from contextlib import asynccontextmanager
+import os
 from fastapi import FastAPI
 from google.cloud import firestore, kms
 import redis.asyncio as aioredis
@@ -38,9 +39,12 @@ from shmemgraph.adapters.redis import (
 async def lifespan(app: FastAPI):
     cfg = MemoryConfig.from_yaml("agent_config/memory.yaml")
 
+    redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+    kms_key_name = os.environ["CLOUD_KMS_KEY_NAME"]
+
     fs_client = firestore.AsyncClient()
     kms_client = kms.KeyManagementServiceClient()
-    redis_client = aioredis.from_url(cfg.redis_url, decode_responses=False)
+    redis_client = aioredis.from_url(redis_url, decode_responses=False)
 
     # Shared process-wide ONNX worker (warmup happens once at boot)
     embedder = get_shared_onnx_embedder()
@@ -55,13 +59,13 @@ async def lifespan(app: FastAPI):
         .with_invalidation_bus(RedisInvalidationBus(client=redis_client))
         .with_encryptor(
             CloudKMSEncryptor(
-                kms_key_name=cfg.kms_key_name,
+                kms_key_name=kms_key_name,
                 dek_store=FirestoreWrappedDEKStore(client=fs_client),
                 kms_client=kms_client,
             )
         )
         .with_embedder(embedder)
-        .with_llm(GeminiSinglePassLLM(model=cfg.llm_model))
+        .with_llm(GeminiSinglePassLLM(model=cfg.sleep_consolidation.model))
         .build()
     )
     app.state.memory_engine = engine
@@ -88,15 +92,20 @@ async def handle_live_ws(ws, gemini_live_session, uid: str, session_id: str, eng
         async for transcript_event in ws_utterances(ws):
             runtime.push_turn(
                 TurnEvent(
-                    turn_id=transcript_event.id,
                     session_id=session_id,
-                    speaker="user",
-                    text=transcript_event.text,
+                    uid=uid,
+                    turn_id=transcript_event.turn_id,
+                    user_text=transcript_event.text,
+                    is_final=transcript_event.is_final,
+                    timestamp_ms=transcript_event.timestamp_ms,
                 )
             )
             # Optional: push 1 Hz downscaled JPEG frames (~25-30 KB) into the 5-slot ring buffer
             if transcript_event.jpeg_bytes:
-                runtime.push_keyframe(transcript_event.jpeg_bytes, caption=transcript_event.caption)
+                runtime.push_keyframe(
+                    timestamp_ms=transcript_event.timestamp_ms,
+                    jpeg_bytes=transcript_event.jpeg_bytes,
+                )
     # Exiting `async with` automatically wipes DEK & RAM; run Graph 4 Sleep Consolidation asynchronously:
     # await engine.consolidate_session(uid=uid, session_id=session_id, transcript=..., stm_records=...)
 ```
