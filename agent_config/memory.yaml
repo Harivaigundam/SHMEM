@@ -1,0 +1,64 @@
+memory:
+  backends:
+    store: "${MEMORY_STORE_BACKEND:sqlite}"          # sqlite | firestore
+    cache: "${MEMORY_CACHE_BACKEND:in_memory}"       # in_memory | redis
+    encryptor: "${MEMORY_ENCRYPTOR:local_aes}"       # local_aes | cloud_kms
+    embedder: "${MEMORY_EMBEDDER:onnx_minilm_l6}"    # hash_mock | onnx_minilm_l6
+
+  taxonomy:
+    seed_tags:
+      - "health"
+      - "medication"
+      - "allergy"
+      - "diet"
+      - "accessibility"
+      - "routine"
+      - "work"
+      - "family"
+      - "travel"
+      - "finance"
+      - "object"
+    allow_open_tags: true
+
+  policy_guardrails:
+    force_high_sensitivity_tags:
+      - "health"
+      - "medical"
+      - "allergy"
+      - "medication"
+      - "finance"
+      - "legal"
+      - "identity"
+    safety_critical_min_confidence: 0.90
+    durability_default_ttl_days:
+      permanent: null
+      evolving: null
+      ephemeral: 14
+
+  core_budget:
+    max_chars: 2400
+    rolling_7d_digest_max_chars: 150
+
+  retrieval:
+    max_in_ram_records: 1000
+    hybrid_weights:
+      vector: 0.65
+      bm25: 0.35
+    min_injection_score: 0.72
+    max_injections_per_turn: 2
+    max_injected_chars_per_turn: 250
+    asr_stability_debounce_ms: 200
+    min_domain_tokens: 2
+    recall_deadline_ms: 150
+
+  multimodal:
+    keyframe_ring_buffer_seconds: 5
+    keyframe_max_edge_px: 512
+    stm_checkpoint_interval_seconds: 30
+    redis_circuit_breaker_ms: 150
+
+  sleep_consolidation:
+    exact_stm_window_days: 14
+    compaction_salience_threshold: 0.65
+    model: "gemini-2.5-flash-lite"
+    max_transcript_chars: 9000

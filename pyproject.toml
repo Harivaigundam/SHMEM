@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shmemgraph"
+version = "0.1.0"
+description = "Clean Architecture, graph-driven multimodal memory library for real-time AI agents (Gemini Live + GCP)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+keywords = ["memory", "llm", "gemini", "multimodal", "graph", "clean-architecture", "gcp"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2.0,<3.0",
+]
+
+[project.optional-dependencies]
+yaml = [
+    "pyyaml>=6.0",
+]
+local = [
+    "cryptography>=44.0.0",
+]
+gcp = [
+    "google-cloud-firestore>=2.19.0",
+    "google-cloud-kms>=3.0.0",
+    "google-cloud-storage>=2.18.0",
+]
+redis = [
+    "redis>=5.2.0",
+    "zstandard>=0.23.0",
+]
+onnx = [
+    "onnxruntime>=1.20.0",
+    "tokenizers>=0.20.0",
+    "numpy>=2.0.0",
+]
+gemini = [
+    "google-genai>=1.0.0",
+]
+langgraph = [
+    "langgraph>=0.3.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+    "mypy>=1.14.0",
+    "pyyaml>=6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shmemgraph"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra -q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["shmemgraph"]
