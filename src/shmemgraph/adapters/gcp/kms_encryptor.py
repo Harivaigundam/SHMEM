@@ -97,7 +97,7 @@ class CloudKMSEncryptor:
         except ImportError as exc:  # pragma: no cover - when cryptography absent
             raise ImportError(
                 "CloudKMSEncryptor requires cryptography for local AES-256-GCM. "
-                "Install with: pip install 'shmemgraph[gcp,local]'"
+                "Install with: pip install 'shmemgraph[gcp]'"
             ) from exc
 
         if kms_client is None:  # pragma: no cover - real GCP SDK lazy import
