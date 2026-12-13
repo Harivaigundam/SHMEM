@@ -83,5 +83,22 @@ mypy_path = "src"
 packages = ["shmemgraph"]
 
 [[tool.mypy.overrides]]
-module = ["yaml", "yaml.*", "onnxruntime", "onnxruntime.*", "tokenizers", "tokenizers.*", "numpy", "numpy.*"]
+module = [
+    "yaml",
+    "yaml.*",
+    "onnxruntime",
+    "onnxruntime.*",
+    "tokenizers",
+    "tokenizers.*",
+    "numpy",
+    "numpy.*",
+    "google",
+    "google.*",
+    "redis",
+    "redis.*",
+    "zstandard",
+    "zstandard.*",
+    "langgraph",
+    "langgraph.*",
+]
 ignore_missing_imports = true
