@@ -333,7 +333,7 @@ class InRAMMicroIndex:
         bm25_scores: dict[int, float] = {}
         if q_tokens:
             avg_dl = (self._total_tokens / self._active_count) if self._active_count > 0 else 1.0
-            n_docs = self._active_count
+            n_docs = max(self._active_count, 10)
             k1 = self._bm25_k1
             b = self._bm25_b
             k1_base = k1 * (1.0 - b)
